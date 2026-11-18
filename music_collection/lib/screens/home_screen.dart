@@ -1,65 +1,68 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  Future<void> _logout(BuildContext context) async {
-    try {
-      await Supabase.instance.client.auth.signOut();
-    } on AuthException catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final user = Supabase.instance.client.auth.currentUser;
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: ListView(
+        children: [
+          const Text(
+            'Welcome to Music Collection!',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Music Collection'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
-            onPressed: () => _logout(context),
+          const SizedBox(height: 12),
+
+          const Text(
+            'Your personal music collection, all in one place.',
+          ),
+
+          const SizedBox(height: 32),
+
+          const Text(
+            'Recently Saved Songs',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(
+                child: Text(
+                  'Your five most recently saved songs will appear here.',
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 32),
+
+          const Text(
+            'Quick Access',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          const Text(
+            'Library, Playlists, and Statistics shortcuts '
+            'will be added next.',
           ),
         ],
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.library_music,
-              size: 80,
-              color: Colors.indigoAccent,
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Welcome to Music Collection!',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Logged in as: ${user?.email ?? "Unknown"}',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Your music library is coming next!',
-            ),
-          ],
-        ),
       ),
     );
   }

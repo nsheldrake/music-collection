@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'screens/auth_screen.dart';
-import 'screens/home_screen.dart';
+import 'screens/app_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,7 +48,7 @@ class AuthGate extends StatelessWidget {
         final session = supabase.auth.currentSession;
 
         if (session != null) {
-          return const HomeScreen();
+          return const AppShell();
         }
 
         return const AuthScreen();
