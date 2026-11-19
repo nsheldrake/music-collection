@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+// This is the applications home screen,
+// users are directed here after logging in.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -9,6 +11,7 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: ListView(
         children: [
+          // Welcome message.
           const Text(
             'Welcome to Music Collection!',
             style: TextStyle(
@@ -19,6 +22,7 @@ class HomeScreen extends StatelessWidget {
 
           const SizedBox(height: 12),
 
+          // Application introduction.
           const Text(
             'Your personal music collection, all in one place.',
           ),
@@ -35,6 +39,7 @@ class HomeScreen extends StatelessWidget {
 
           const SizedBox(height: 16),
 
+          // This section will display the five most recently saved songs.
           const Card(
             child: Padding(
               padding: EdgeInsets.all(24),

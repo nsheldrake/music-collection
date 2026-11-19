@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// Handles database operations for the user's saved songs.
 class SongService {
   static final _supabase = Supabase.instance.client;
 
@@ -14,7 +15,7 @@ class SongService {
     return user.id;
   }
 
-  // Check whether a song is saved
+  // Check whether a song is saved by the user already.
   static Future<bool> isSongSaved(int songId) async {
     final response = await _supabase
         .from('saved_songs')
@@ -47,7 +48,8 @@ class SongService {
         .eq('song_id', songId);
   }
 
-  // Load all saved songs, most recently saved first
+  // Load all saved songs, 
+  // ordered from most recently saved to the oldest.
   static Future<List<Map<String, dynamic>>> getSavedSongs() async {
     final response = await _supabase
         .from('saved_songs')

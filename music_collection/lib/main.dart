@@ -7,6 +7,7 @@ import 'screens/app_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Connect to Supabase.
   await Supabase.initialize(
     url: 'https://jlxcidfnttmphwabsfoo.supabase.co',
     publishableKey: 'sb_publishable_PdZlIA4cXzR4nuC0hDNjEg_G1kewSBd',
@@ -15,6 +16,8 @@ Future<void> main() async {
   runApp(const MusicCollectionApp());
 }
 
+// Main widget.
+// (set title, theme, and starting screen).
 class MusicCollectionApp extends StatelessWidget {
   const MusicCollectionApp({super.key});
 
@@ -34,7 +37,8 @@ class MusicCollectionApp extends StatelessWidget {
   }
 }
 
-// Automatically switches between Login and Home
+// Check if user is logged in.
+// Switch between Login and Home screen depending on login status.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -42,15 +46,18 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final supabase = Supabase.instance.client;
 
+    // Check user login status.
     return StreamBuilder<AuthState>(
       stream: supabase.auth.onAuthStateChange,
       builder: (context, snapshot) {
         final session = supabase.auth.currentSession;
 
+        // Navigate to home screen if user is logged in.
         if (session != null) {
           return const AppShell();
         }
 
+        // Navigate to login/register screen if user is not logged in.
         return const AuthScreen();
       },
     );

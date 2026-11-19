@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/song_service.dart';
 import 'song_details_screen.dart';
 
+// This screen displays all the users saved songs.
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
 
@@ -11,8 +12,10 @@ class LibraryScreen extends StatefulWidget {
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
+  // Store saved songs.
   List<Map<String, dynamic>> _savedSongs = [];
 
+  // Trackers for loading status and error message.
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -22,12 +25,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _loadSavedSongs();
   }
 
+  // Load the users saved songs when the screen is initiated.
   Future<void> _loadSavedSongs() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
+    // Get the users saved songs from Supabase.
     try {
       final songs = await SongService.getSavedSongs();
 
@@ -49,6 +54,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  // Navigate to the selected songs detail screen.
   Future<void> _openSong(Map<String, dynamic> song) async {
     await Navigator.push(
       context,
@@ -65,6 +71,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  // Display a loading symbol when loading saved songs.
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -73,6 +80,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       );
     }
 
+    // Display an error message and retry button if loading fails.
     if (_errorMessage != null) {
       return Center(
         child: Column(
@@ -108,12 +116,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
           const SizedBox(height: 8),
 
+          // Display total saved songs count.
           Text(
             '${_savedSongs.length} saved songs',
           ),
 
           const SizedBox(height: 20),
 
+          // If there is no saved songs then display a corresponding message.
           if (_savedSongs.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 80),
@@ -141,6 +151,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             )
           else
+            // Display the saved songs in a grid layout.
             LayoutBuilder(
               builder: (context, constraints) {
                 final columns =
@@ -162,15 +173,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     final cover =
                         song['album_cover']?.toString() ?? '';
 
+                    // Display card for each song.
                     return Card(
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
+                        // Navigate to detail page when selected.
                         onTap: () => _openSong(song),
                         child: Column(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
                           children: [
                             Expanded(
+                              // Display album cover.
                               child: SizedBox(
                                 width: double.infinity,
                                 child: cover.isNotEmpty
@@ -197,6 +211,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               child: Column(
                                 crossAxisAlignment:
                                     CrossAxisAlignment.start,
+                                // Display song title and artist.
                                 children: [
                                   Text(
                                     song['title'].toString(),

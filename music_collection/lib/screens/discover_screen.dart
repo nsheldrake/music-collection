@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'song_details_screen.dart';
 
+// Discovery screen.
+// browse, search, and filter through the catalogue of songs.
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -10,12 +12,15 @@ class DiscoverScreen extends StatefulWidget {
 }
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
+  // Store the songs from Supabase.
   List<Map<String, dynamic>> _songs = [];
 
+  // Trackers for current search query and selected filters.
   String _searchQuery = '';
   String _selectedGenre = 'All';
   String _selectedYear = 'All';
 
+  // Trackers for song loading state and the error message.
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -25,12 +30,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     _loadSongs();
   }
 
+  // Load the song catalogue when the screen is initiated.
   Future<void> _loadSongs() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
+    // Get all the songs from Supabase, ordered by title.
     try {
       final response = await Supabase.instance.client
           .from('songs')
@@ -57,6 +64,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }
   }
 
+  // Get each songs genre.
   List<String> get _genres {
     final genres = _songs
         .map((song) => song['genre']?.toString() ?? '')
@@ -69,6 +77,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return ['All', ...genres];
   }
 
+  // get each songs release year.
   List<String> get _years {
     final years = _songs
         .map((song) => song['release_year']?.toString() ?? '')
@@ -81,6 +90,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return ['All', ...years];
   }
 
+  // Filter the catalogue based on the search query / selected filter.
   List<Map<String, dynamic>> get _filteredSongs {
     return _songs.where((song) {
       final title = song['title'].toString().toLowerCase();
@@ -103,6 +113,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }).toList();
   }
 
+  // Display loading symbol when loading songs.
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -111,6 +122,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       );
     }
 
+    // Display an error message and retry button if songs fail to load.
     if (_errorMessage != null) {
       return Center(
         child: Column(
@@ -152,7 +164,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
           const SizedBox(height: 20),
 
-          // Search field
+          // Search field.
           TextField(
             decoration: InputDecoration(
               hintText: 'Search songs or artists...',
@@ -170,7 +182,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
           const SizedBox(height: 16),
 
-          // Genre and year filters
+          // Genre and year filters.
           Row(
             children: [
               Expanded(
@@ -221,6 +233,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
           const SizedBox(height: 20),
 
+          // Display total filtered songs.
           Text(
             '${filteredSongs.length} songs found',
             style: const TextStyle(
@@ -239,6 +252,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               ),
             )
           else
+            // Display all songs in a grid format.
             LayoutBuilder(
               builder: (context, constraints) {
                 final columns =
@@ -259,6 +273,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     final song = filteredSongs[index];
                     final cover = song['album_cover']?.toString();
 
+                    // Navigate to the selected songs detail screen.
                     return Card(
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
@@ -274,6 +289,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         },
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          // Display album cover or placeholder if not available.
                           children: [
                             Expanded(
                               child: SizedBox(
@@ -303,6 +319,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               child: Column(
                                 crossAxisAlignment:
                                     CrossAxisAlignment.start,
+                                // Display the song title and artist.
                                 children: [
                                   Text(
                                     song['title'].toString(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// Login and registration screen.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -9,15 +10,18 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
+  // Controllers for user input fields.
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  // Trackers for login state, loading state, and password visibility state.
   bool _isLogin = true;
   bool _isLoading = false;
   bool _hidePassword = true;
 
+  // Display error message to user.
   void _showMessage(String message) {
     if (!mounted) return;
 
@@ -26,6 +30,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  // Authenticate user via Supabase.
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -38,13 +43,13 @@ class _AuthScreenState extends State<AuthScreen> {
       final password = _passwordController.text;
 
       if (_isLogin) {
-        // Sign in using an existing account
+        // Log in using an existing account.
         await supabase.auth.signInWithPassword(
           email: email,
           password: password,
         );
       } else {
-        // Register a new account
+        // Register a new account with Supabase authentication.
         final response = await supabase.auth.signUp(
           email: email,
           password: password,
@@ -69,6 +74,7 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  // Switch between the login and register form.
   void _switchMode() {
     setState(() {
       _isLogin = !_isLogin;
@@ -78,6 +84,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _formKey.currentState?.reset();
   }
 
+  // Clear the form controllers when the screen is closed.
   @override
   void dispose() {
     _emailController.dispose();
@@ -108,6 +115,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 16),
 
+                  // App title.
                   Text(
                     'Music Collection',
                     textAlign: TextAlign.center,
@@ -122,6 +130,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
                   const SizedBox(height: 12),
 
+                  // Opening instruction message.
                   Text(
                     _isLogin
                         ? 'Log in to your music collection'
@@ -132,7 +141,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
                   const SizedBox(height: 40),
 
-                  // Email
+                  // Email.
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -153,7 +162,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
                   const SizedBox(height: 16),
 
-                  // Password
+                  // Password.
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _hidePassword,
@@ -184,7 +193,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     },
                   ),
 
-                  // Confirm password (register only)
+                  // Confirm password (register only).
                   if (!_isLogin) ...[
                     const SizedBox(height: 16),
                     TextFormField(
@@ -206,7 +215,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
                   const SizedBox(height: 28),
 
-                  // Login or Register
+                  // Login or Register.
                   ElevatedButton(
                     onPressed: _isLoading ? null : _submit,
                     style: ElevatedButton.styleFrom(
@@ -232,6 +241,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
                   const SizedBox(height: 16),
 
+                  // Instruction message.
                   TextButton(
                     onPressed: _isLoading ? null : _switchMode,
                     child: Text(
@@ -252,6 +262,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  // Text styling method.
   InputDecoration _inputDecoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,

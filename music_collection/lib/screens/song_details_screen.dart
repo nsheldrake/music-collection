@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../services/song_service.dart';
 
+// This screen displays all the information about a selected song,
+// and contains buttons to save or remove the song from a users library.
 class SongDetailsScreen extends StatefulWidget {
+  // Store the selected song.
   final Map<String, dynamic> song;
 
   const SongDetailsScreen({
@@ -16,10 +19,12 @@ class SongDetailsScreen extends StatefulWidget {
 }
 
 class _SongDetailsScreenState extends State<SongDetailsScreen> {
+  // Trackers for whether a song is saved, loading, or being updated.
   bool _isSaved = false;
   bool _isLoading = true;
   bool _isUpdating = false;
 
+  // Get a songs ID from the database.
   int get _songId => (widget.song['id'] as num).toInt();
 
   @override
@@ -28,6 +33,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
     _checkSavedStatus();
   }
 
+  // Check saved status when the screen is initiated.
   Future<void> _checkSavedStatus() async {
     try {
       final saved = await SongService.isSongSaved(_songId);
@@ -46,15 +52,20 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
     }
   }
 
+  // Toggle between saving or removing a song from a users library,
+  // depending if the user has saved the song already.
   Future<void> _toggleSaved() async {
     if (_isUpdating || _isLoading) return;
 
     setState(() => _isUpdating = true);
 
+    // Save or remove the selected song.
     try {
       if (_isSaved) {
+        // Remove the song.
         await SongService.removeSong(_songId);
       } else {
+        // Save the song.
         await SongService.saveSong(_songId);
       }
 
@@ -62,6 +73,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
 
       setState(() => _isSaved = !_isSaved);
 
+      // Display a message when a song is saved or removed or if an error occurs.
       _showMessage(
         _isSaved
             ? 'Song added to your library!'
@@ -99,7 +111,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              // Album cover artwork
+              // Album cover.
               AspectRatio(
                 aspectRatio: 1,
                 child: ClipRRect(
@@ -118,7 +130,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
 
               const SizedBox(height: 24),
 
-              // Song title
+              // Song title.
               Text(
                 song['title']?.toString() ?? 'Unknown Song',
                 textAlign: TextAlign.center,
@@ -130,7 +142,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
 
               const SizedBox(height: 8),
 
-              // Artist
+              // Artist.
               Text(
                 song['artist']?.toString() ?? 'Unknown Artist',
                 textAlign: TextAlign.center,
@@ -144,7 +156,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
 
               const SizedBox(height: 28),
 
-              // Song information
+              // Song information.
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -167,7 +179,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
 
               const SizedBox(height: 24),
 
-              // Save/Unsave button
+              // Save/Unsave button.
               FilledButton.icon(
                 onPressed: (_isLoading || _isUpdating)
                     ? null
@@ -196,7 +208,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
 
               const SizedBox(height: 12),
 
-              // Playlist integration comes next
+              // Playlist placeholder button.
               OutlinedButton.icon(
                 onPressed: null,
                 icon: const Icon(Icons.playlist_add),
@@ -209,6 +221,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
     );
   }
 
+  // Formatted row for displaying information.
   Widget _informationRow(String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -228,6 +241,7 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
   }
 }
 
+// Album cover placeholder for unavailable album covers.
 class _CoverPlaceholder extends StatelessWidget {
   const _CoverPlaceholder();
 

@@ -5,6 +5,8 @@ import 'discover_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 
+// Navigation layout.
+// Including the bottom navigation bar and top app bar.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -15,6 +17,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
+  // Page titles.
   final List<String> _titles = [
     'Home',
     'Library',
@@ -22,6 +25,7 @@ class _AppShellState extends State<AppShell> {
     'Playlists',
   ];
 
+  // Return the screen connected to the selected nav bar button.
   Widget _getPage() {
     switch (_selectedIndex) {
       case 0:
@@ -39,6 +43,7 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  // Open the statistics screen.
   void _showStatistics() {
     Navigator.push(
       context,
@@ -51,6 +56,7 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  // Open the settings screen.
   void _showSettings() {
     Navigator.push(
       context,
@@ -60,6 +66,7 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  // Top app bar (contains statistics and settings page buttons).
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,8 +86,11 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
 
+      // Display selected screen.
       body: _getPage(),
 
+      // Bottom navigation bar.
+      // (contains home, library, discover, and playlist page buttons).
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
