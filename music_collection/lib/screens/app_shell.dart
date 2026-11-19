@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'discover_screen.dart';
 import 'home_screen.dart';
+import 'library_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -26,9 +27,7 @@ class _AppShellState extends State<AppShell> {
       case 0:
         return const HomeScreen();
       case 1:
-        return const Center(
-          child: Text('Library - Coming Soon'),
-        );
+        return const LibraryScreen();
       case 2:
         return const DiscoverScreen();
       case 3:
