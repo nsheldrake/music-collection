@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'discover_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
+import 'settings_screen.dart';
 
 // Navigation layout.
 // Including the bottom navigation bar and top app bar.
@@ -61,7 +61,7 @@ class _AppShellState extends State<AppShell> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const _SettingsPlaceholder(),
+        builder: (context) => const SettingsScreen(),
       ),
     );
   }
@@ -155,70 +155,3 @@ class _PlaceholderScreen extends StatelessWidget {
   }
 }
 
-class _SettingsPlaceholder extends StatelessWidget {
-  const _SettingsPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.bar_chart),
-            onPressed: () {},
-          ),
-          const IconButton(
-            icon: Icon(Icons.settings),
-            onPressed: null,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          const Expanded(
-            child: Center(
-              child: Text('Theme settings - Coming Soon'),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Exit'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Save'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          TextButton.icon(
-            onPressed: () async {
-              await Supabase.instance.client.auth.signOut();
-
-              if (context.mounted) {
-                Navigator.pop(context);
-              }
-            },
-            icon: const Icon(Icons.logout),
-            label: const Text('Logout'),
-          ),
-
-          const SizedBox(height: 12),
-        ],
-      ),
-    );
-  }
-}
