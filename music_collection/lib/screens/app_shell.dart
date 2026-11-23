@@ -4,6 +4,7 @@ import 'discover_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'settings_screen.dart';
+import 'playlists_screen.dart';
 
 // Navigation layout.
 // Including the bottom navigation bar and top app bar.
@@ -42,10 +43,9 @@ class _AppShellState extends State<AppShell> {
       case 2:
         return const DiscoverScreen();
       // Placeholder for playlists screen
+      // Playlists screen
       case 3:
-        return const Center(
-          child: Text('Playlists - Coming Soon'),
-        );
+        return const PlaylistsScreen();
       default:
         // Home screen with shortcuts to Library, Playlists, and Statistics.
         return HomeScreen(
@@ -110,7 +110,7 @@ class _AppShellState extends State<AppShell> {
       body: _getPage(),
 
       // Bottom navigation bar.
-      // (contains home, library, discover, and playlist page buttons).
+      // (contains home, library, discover, and playlist.dart page buttons).
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _navigateToTab,
