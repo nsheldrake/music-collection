@@ -28,18 +28,31 @@ class _AppShellState extends State<AppShell> {
   // Return the screen connected to the selected nav bar button.
   Widget _getPage() {
     switch (_selectedIndex) {
+      // Home screen with shortcuts to Library, Playlists, and Statistics.
       case 0:
-        return const HomeScreen();
+        return HomeScreen(
+        onLibrary: () => _navigateToTab(1),
+        onPlaylists: () => _navigateToTab(3),
+        onStatistics: _showStatistics,
+      );
+      // Library screen
       case 1:
         return const LibraryScreen();
+      // Discover screen
       case 2:
         return const DiscoverScreen();
+      // Placeholder for playlists screen
       case 3:
         return const Center(
           child: Text('Playlists - Coming Soon'),
         );
       default:
-        return const HomeScreen();
+        // Home screen with shortcuts to Library, Playlists, and Statistics.
+        return HomeScreen(
+        onLibrary: () => _navigateToTab(1),
+        onPlaylists: () => _navigateToTab(3),
+        onStatistics: _showStatistics,
+      );
     }
   }
 
@@ -64,6 +77,13 @@ class _AppShellState extends State<AppShell> {
         builder: (context) => const SettingsScreen(),
       ),
     );
+  }
+
+  // Switch to the selected bottom navigation tab.
+  void _navigateToTab(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
   }
 
   // Top app bar (contains statistics and settings page buttons).
@@ -93,11 +113,7 @@ class _AppShellState extends State<AppShell> {
       // (contains home, library, discover, and playlist page buttons).
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
+        onDestinationSelected: _navigateToTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
