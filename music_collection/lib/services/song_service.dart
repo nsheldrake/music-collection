@@ -66,4 +66,15 @@ class SongService {
         })
         .toList();
   }
+  // Get multiple songs by their IDs
+  static Future<List<Map<String, dynamic>>> getSongsByIds(List<dynamic> songIds) async {
+    if (songIds.isEmpty) return [];
+
+    final response = await _supabase
+        .from('songs')
+        .select()
+        .inFilter('id', songIds);
+
+    return List<Map<String, dynamic>>.from(response);
+  }
 }
