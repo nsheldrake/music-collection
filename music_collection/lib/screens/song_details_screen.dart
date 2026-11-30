@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../services/song_service.dart';
 
+import '../models/playlist.dart';
+import '../services/playlist_service.dart';
+
 // This screen displays all the information about a selected song,
 // and contains buttons to save or remove the song from a users library.
 class SongDetailsScreen extends StatefulWidget {
@@ -94,6 +97,71 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
+  }
+
+  Future<void> _showAddToPlaylistDialog() async {
+    final playlistService = PlaylistService();
+
+    // Show loading while fetching playlists
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      final playlists = await playlistService.getUserPlaylists();
+
+      if (!mounted) return;
+      Navigator.pop(context); // close loading dialog
+
+      if (playlists.isEmpty) {
+        _showMessage('You have no playlists yet. Create one first.');
+        return;
+      }
+
+      final selected = await showDialog<Playlist>(
+        context: context,
+        builder: (context) {
+          return SimpleDialog(
+            title: const Text('Add to Playlist'),
+            children: playlists.map((playlist) {
+              return SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, playlist),
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    child: Text(
+                      playlist.name.isNotEmpty
+                          ? playlist.name[0].toUpperCase()
+                          : '?',
+                    ),
+                  ),
+                  title: Text(playlist.name),
+                  subtitle: Text('${playlist.songIds.length} songs'),
+                ),
+              );
+            }).toList(),
+          );
+        },
+      );
+
+      if (selected == null) return;
+
+      // Add the song to the selected playlist
+      await playlistService.addSongToPlaylist(
+        selected.id,
+        _songId.toString(),
+      );
+
+      if (!mounted) return;
+      _showMessage('Added to "${selected.name}"');
+    } catch (e) {
+      if (mounted) {
+        Navigator.pop(context); // close loading if still open
+        _showMessage('Failed to add to playlist: $e');
+      }
+    }
   }
 
   @override
@@ -210,9 +278,9 @@ class _SongDetailsScreenState extends State<SongDetailsScreen> {
 
               // Playlist placeholder button.
               OutlinedButton.icon(
-                onPressed: null,
+                onPressed: _isLoading ? null : _showAddToPlaylistDialog,
                 icon: const Icon(Icons.playlist_add),
-                label: const Text('Add to Playlist (Coming Soon)'),
+                label: const Text('Add to Playlist'),
               ),
             ],
           ),

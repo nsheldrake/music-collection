@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/playlist.dart';
 import '../services/playlist_service.dart';
+import '../widgets/hover_card.dart';
+import 'playlist_details_screen.dart';
 
 class PlaylistsScreen extends StatefulWidget {
   const PlaylistsScreen({super.key});
@@ -127,6 +129,56 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
     }
   }
 
+  Future<void> _renamePlaylist(Playlist playlist) async {
+    final controller = TextEditingController(text: playlist.name);
+
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Rename Playlist'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Playlist name',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (value) => Navigator.pop(context, value.trim()),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text.trim()),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (newName == null || newName.isEmpty || newName == playlist.name) return;
+
+    try {
+      await _playlistService.renamePlaylist(playlist.id, newName);
+      setState(() {
+        final index = _playlists.indexWhere((p) => p.id == playlist.id);
+        if (index != -1) {
+          _playlists[index] = playlist.copyWith(name: newName);
+        }
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to rename: $e')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -178,31 +230,47 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
         itemCount: _playlists.length,
         itemBuilder: (context, index) {
           final playlist = _playlists[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: CircleAvatar(
-                child: Text(
-                  playlist.name.isNotEmpty
-                      ? playlist.name[0].toUpperCase()
-                      : '?',
-                ),
-              ),
-              title: Text(playlist.name),
-              subtitle: Text('${playlist.songIds.length} songs'),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _deletePlaylist(playlist),
-              ),
-              onTap: () {
-                // Future: open playlist details
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Opening "${playlist.name}" (coming soon)'),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: HoverCard(
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  leading: CircleAvatar(
+                    child: Text(
+                      playlist.name.isNotEmpty
+                          ? playlist.name[0].toUpperCase()
+                          : '?',
+                    ),
                   ),
-                );
-              },
+                  title: Text(playlist.name),
+                  subtitle: Text('${playlist.songIds.length} songs'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: 'Rename',
+                        onPressed: () => _renamePlaylist(playlist),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Delete',
+                        onPressed: () => _deletePlaylist(playlist),
+                      ),
+                    ],
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PlaylistDetailsScreen(playlist: playlist),
+                      ),
+                    ).then((_) => _loadPlaylists()); // refresh after coming back
+                  },
+                ),
             ),
+          ),
           );
         },
       ),

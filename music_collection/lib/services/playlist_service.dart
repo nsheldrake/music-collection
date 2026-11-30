@@ -54,18 +54,21 @@ class PlaylistService {
         .eq('id', playlistId);
   }
 
-  // Add a song to a playlist
+  // Add a song to a playlist (prevents duplicates)
   Future<void> addSongToPlaylist(String playlistId, String songId) async {
     final playlist = await _getPlaylistById(playlistId);
     if (playlist == null) return;
 
-    if (!playlist.songIds.contains(songId)) {
-      final updatedIds = [...playlist.songIds, songId];
-      await _supabase
-          .from('playlists')
-          .update({'song_ids': updatedIds})
-          .eq('id', playlistId);
+    // Already in the playlist? Do nothing.
+    if (playlist.songIds.contains(songId)) {
+      return;
     }
+
+    final updatedIds = [...playlist.songIds, songId];
+    await _supabase
+        .from('playlists')
+        .update({'song_ids': updatedIds})
+        .eq('id', playlistId);
   }
 
   // Remove a song from a playlist
