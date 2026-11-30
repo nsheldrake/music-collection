@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/playlist.dart';
 import '../services/playlist_service.dart';
+import '../widgets/hover_card.dart';
 
 class PlaylistsScreen extends StatefulWidget {
   const PlaylistsScreen({super.key});
@@ -178,23 +179,26 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
         itemCount: _playlists.length,
         itemBuilder: (context, index) {
           final playlist = _playlists[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: CircleAvatar(
-                child: Text(
-                  playlist.name.isNotEmpty
-                      ? playlist.name[0].toUpperCase()
-                      : '?',
-                ),
-              ),
-              title: Text(playlist.name),
-              subtitle: Text('${playlist.songIds.length} songs'),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _deletePlaylist(playlist),
-              ),
-              onTap: () {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: HoverCard(
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  leading: CircleAvatar(
+                    child: Text(
+                      playlist.name.isNotEmpty
+                          ? playlist.name[0].toUpperCase()
+                          : '?',
+                    ),
+                  ),
+                  title: Text(playlist.name),
+                  subtitle: Text('${playlist.songIds.length} songs'),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _deletePlaylist(playlist),
+                  ),
+                  onTap: () {
                 // Future: open playlist details
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -202,6 +206,8 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                   ),
                 );
               },
+            ),
+          ),
             ),
           );
         },

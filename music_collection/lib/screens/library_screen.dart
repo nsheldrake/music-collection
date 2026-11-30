@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/song_service.dart';
 import 'song_details_screen.dart';
+import '../widgets/hover_card.dart';
 
 // This screen displays all the users saved songs.
 class LibraryScreen extends StatefulWidget {
@@ -174,9 +175,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         song['album_cover']?.toString() ?? '';
 
                     // Display card for each song.
-                    return Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
+                    return HoverCard(
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
                         // Navigate to detail page when selected.
                         onTap: () => _openSong(song),
                         child: Column(
@@ -232,6 +235,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           ],
                         ),
                       ),
+                    ),
                     );
                   },
                 );

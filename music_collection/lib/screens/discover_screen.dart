@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'song_details_screen.dart';
+import '../widgets/hover_card.dart';
 
 // Discovery screen.
 // browse, search, and filter through the catalogue of songs.
@@ -274,7 +275,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     final cover = song['album_cover']?.toString();
 
                     // Navigate to the selected songs detail screen.
-                    return Card(
+                    return HoverCard(
+                      child: Card(
+                        margin: EdgeInsets.zero,
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () {
@@ -340,6 +343,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ],
                         ),
                       ),
+                    ),
                     );
                   },
                 );

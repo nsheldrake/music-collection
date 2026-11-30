@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/song_service.dart';
 import 'song_details_screen.dart';
+import '../widgets/hover_card.dart';
 
 // Main dashboard containing recently saved songs and shortcuts.
 class HomeScreen extends StatefulWidget {
@@ -215,11 +216,14 @@ class _HomeScreenState extends State<HomeScreen> {
       children: _recentSongs.map((song) {
         final cover = song['album_cover']?.toString() ?? '';
 
-        return Card(
-          margin: const EdgeInsets.only(bottom: 10),
-          clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            onTap: () => _openSong(song),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: HoverCard(
+            child: Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                onTap: () => _openSong(song),
 
             // Album cover thumbnail
             leading: ClipRRect(
@@ -256,6 +260,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             trailing: const Icon(Icons.chevron_right),
+          ),
+            ),
           ),
         );
       }).toList(),
