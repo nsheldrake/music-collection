@@ -230,66 +230,125 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
+  // Display the distribution of genres in the user's saved songs.
   Widget _genreCard(BuildContext context, List<_SavedSong> songs) {
+    // Count the songs belonging to each genre.
     final groups = _genreGroups(songs);
     final total = songs.length;
+
     return _SectionCard(
       title: 'Genres',
-      child: Row(
-        children: [
-          SizedBox(
+
+      // LayoutBuilder allows the card to adapt to different screen sizes.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+
+          // On smaller screens, display the chart and legend vertically.
+          final isNarrow = constraints.maxWidth < 420;
+
+          // Create the donut chart.
+          final chart = SizedBox(
             width: 140,
             height: 140,
             child: CustomPaint(
               painter: _DonutPainter(
                 values: groups.map((e) => e.value.toDouble()).toList(),
                 colors: _palette,
-                trackColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                trackColor:
+                    Theme.of(context).colorScheme.surfaceContainerHighest,
               ),
+
+              // Display the number of genres in the middle of the chart.
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('${groups.length}',
-                        style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w700)),
-                    Text('genres', style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      '${groups.length}',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'genres',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              children: [
-                for (var i = 0; i < groups.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                              color: _palette[i], shape: BoxShape.circle),
+          );
+
+          // Create the genre legend with counts and percentages.
+          final legend = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < groups.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Colored dot matching the donut chart.
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: _palette[i % _palette.length],
+                          shape: BoxShape.circle,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(groups[i].key,
-                              overflow: TextOverflow.ellipsis),
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      // Display the name of the genre.
+                      SizedBox(
+                        width: 90,
+                        child: Text(
+                          groups[i].key,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        Text(
-                          '${groups[i].value} · ${(groups[i].value / total * 100).round()}%',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      // Display the number of songs and percentage.
+                      Text(
+                        '${groups[i].value} · '
+                        '${(groups[i].value / total * 100).round()}%',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
+                ),
+            ],
+          );
+
+          // Stack the chart and legend vertically on narrow screens.
+          if (isNarrow) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(child: chart),
+                const SizedBox(height: 20),
+                legend,
               ],
-            ),
-          ),
-        ],
+            );
+          }
+
+          // Display the chart and legend beside each other
+          // on wider screens, without pushing values to the far right.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              chart,
+              const SizedBox(width: 24),
+              legend,
+            ],
+          );
+        },
       ),
     );
   }

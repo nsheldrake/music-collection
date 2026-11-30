@@ -5,7 +5,7 @@ import 'home_screen.dart';
 import 'library_screen.dart';
 import 'settings_screen.dart';
 import 'playlists_screen.dart';
-import 'statitcs_screen.dart';
+import 'statistics_screen.dart';
 
 // Navigation layout.
 // Including the bottom navigation bar and top app bar.
