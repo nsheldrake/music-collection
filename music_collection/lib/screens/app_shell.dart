@@ -5,6 +5,7 @@ import 'home_screen.dart';
 import 'library_screen.dart';
 import 'settings_screen.dart';
 import 'playlists_screen.dart';
+import 'statitcs_screen.dart';
 
 // Navigation layout.
 // Including the bottom navigation bar and top app bar.
@@ -60,12 +61,7 @@ class _AppShellState extends State<AppShell> {
   void _showStatistics() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const _PlaceholderScreen(
-          title: 'Statistics',
-          message: 'Your music statistics will appear here.',
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const StatisticsScreen()),
     );
   }
 
