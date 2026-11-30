@@ -135,35 +135,5 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-class _PlaceholderScreen extends StatelessWidget {
-  final String title;
-  final String message;
 
-  const _PlaceholderScreen({
-    required this.title,
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.bar_chart),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: Center(
-        child: Text(message),
-      ),
-    );
-  }
-}
 
